@@ -1,1 +1,23 @@
 
+name: b
+on: [push, workflow_dispatch]
+jobs:
+  b:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ilammy/msvc-dev-cmd@v1
+      - run: |
+          curl -L -o i.zip https://github.com/ocornut/imgui/archive/refs/heads/master.zip
+          Expand-Archive i.zip -DestinationPath t
+          mkdir imgui
+          copy t\imgui-master\*.cpp imgui\
+          copy t\imgui-master\*.h imgui\
+          copy t\imgui-master\backends\imgui_impl_win32.* imgui\
+          copy t\imgui-master\backends\imgui_impl_dx11.* imgui\
+      - run: |
+          cl /nologo /std:c++20 /EHsc /O2 /MD /I imgui main.cpp imgui\imgui.cpp imgui\imgui_draw.cpp imgui\imgui_tables.cpp imgui\imgui_widgets.cpp imgui\imgui_impl_win32.cpp imgui\imgui_impl_dx11.cpp /link d3d11.lib dxgi.lib dwmapi.lib /OUT:rr.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rr
+          path: rr.exe
